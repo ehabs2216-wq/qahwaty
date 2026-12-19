@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>قهوتي - نظام حسابات القهاوي والكافيهات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f1eb;
+      --card: #ffffff;
+      --ink: #1f140e;
+      --muted: #5c493e;
+      --coffee: #5c3a21;
+      --coffee-dark: #3b2312;
+      --ok: #15803d;
+      --bad: #b91c1c;
+      --border: #dfd0c0;
+    }
+    * {
+      box-sizing: border-box;
+      font-family: "Cairo", "Noto Naskh Arabic", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      font-weight: 700;
+    }
+    body { margin: 0; background: var(--bg); color: var(--ink); min-height: 100vh; display: flex; flex-direction: column; font-size: 18px; }
+    header { background: var(--coffee-dark); color: #fff; padding: 16px 20px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
+    .brand { font-size: 1.75rem; font-weight: 900; }
+    .badge { background: rgba(255,255,255,0.16); padding: 6px 14px; border-radius: 999px; font-size: 1rem; font-weight: 800; }
+    main { flex: 1; max-width: 1160px; width: 100%; margin: 18px auto; padding: 0 14px; }
+    .card { background: var(--card); border: 2px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 16px; box-shadow: 0 3px 12px rgba(0,0,0,0.05); }
+    h2 { margin: 0 0 14px; font-size: 1.65rem; font-weight: 900; }
+    h3 { margin: 0 0 12px; font-size: 1.35rem; font-weight: 900; }
+    h4 { margin: 0 0 6px; font-size: 1.2rem; font-weight: 900; }
+    label { display: block; margin-bottom: 6px; font-size: 1.05rem; font-weight: 800; }
+    .cafe-top-bar {
+      background: #fffdf9;
+      border: 2px solid var(--coffee);
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 22px;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .cafe-meta-item { font-size: 1.15rem; font-weight: 900; }
+    .cafe-meta-item span { color: var(--coffee); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 12px; }
+    .item-btn {
+      border: 2px solid var(--border);
+      background: #fffdf9;
+      border-radius: 16px;
+      padding: 16px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.12s;
+      user-select: none;
+    }
+    .item-btn:active { transform: scale(0.97); }
+    .item-btn .emoji { font-size: 2.3rem; display: block; }
+    .item-btn .name { font-weight: 900; font-size: 1.25rem; margin: 8px 0 4px; }
+    .item-btn .price { color: var(--coffee); font-weight: 900; font-size: 1.15rem; }
+    .item-btn .count {
+      margin-top: 0;
+      background: var(--coffee);
+      color: #fff;
+      border-radius: 999px;
+      display: inline-block;
+      padding: 4px 14px;
+      font-size: 1.15rem;
+      font-weight: 900;
+    }
+    .qty-controls { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 10px; }
+    .minus-btn {
+      background: #fee2e2;
+      color: var(--bad);
+      border: 2px solid #fca5a5;
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      font-size: 1.45rem;
+      font-weight: 900;
+      line-height: 1;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .minus-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .tab { border: 2px solid var(--border); background: #fff; padding: 11px 16px; border-radius: 12px; cursor: pointer; font-weight: 900; font-size: 1.05rem; }
+    .tab.active { background: var(--coffee); color: #fff; border-color: var(--coffee); }
+    button { cursor: pointer; border: none; border-radius: 12px; padding: 11px 16px; font-weight: 900; font-size: 1.05rem; }
+    .btn-primary { background: var(--coffee); color: #fff; }
+    .btn-whatsapp { background: #16a34a; color: #fff; }
+    .btn-warn { background: #f59e0b; color: #111; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-ghost { background: #efe6dc; color: var(--ink); }
+    input, select { width: 100%; padding: 12px 14px; border: 2px solid var(--border); border-radius: 12px; margin-bottom: 12px; font-size: 1.15rem; font-weight: 800; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .row > * { flex: 1; min-width: 150px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .stat { background: #faf5ef; border: 2px solid var(--border); border-radius: 14px; padding: 14px; }
+    .stat > div:first-child { font-size: 1.05rem; color: var(--muted); font-weight: 800; }
+    .stat .val { font-size: 1.7rem; font-weight: 900; color: var(--coffee-dark); margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 1.05rem; }
+    th, td { border-bottom: 2px solid var(--border); padding: 10px; text-align: right; vertical-align: top; font-weight: 800; }
+    .pill { padding: 4px 10px; border-radius: 999px; font-size: 0.95rem; font-weight: 900; display: inline-block; }
+    .pill-ok { background: #dcfce7; color: var(--ok); }
+    .pill-bad { background: #fee2e2; color: var(--bad); }
+    .hidden { display: none !important; }
+    footer { text-align: center; padding: 16px; color: var(--ink); font-size: 1.15rem; font-weight: 900; border-top: 2px solid var(--border); background: #fff; }
+    .notice { background: #fef3c7; border: 2px solid #f59e0b; padding: 12px 16px; border-radius: 12px; margin-bottom: 14px; font-size: 1.1rem; font-weight: 900; }
+    .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .plan { border: 2px solid var(--border); border-radius: 14px; padding: 16px; background: #fffdf9; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 50; }
+    .modal { background: #fff; border-radius: 16px; max-width: 540px; width: 100%; padding: 20px; font-size: 1.1rem; }
+    .hint { color: var(--muted); font-size: 0.95rem; margin-top: -6px; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="row" style="align-items:center; gap:12px;">
+      <span class="brand">☕ قهوتي</span>
+      <span id="headerUser" class="badge">غير مسجل</span>
+    </div>
+    <div class="row" style="flex:0; gap:8px;">
+      <button id="btnLogout" class="btn-ghost hidden" onclick="logout()">خروج</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- شاشة الدخول -->
+    <section id="authScreen" class="card" style="max-width:540px; margin:20px auto;">
+      <h2>تسجيل الدخول إلى قهوتي</h2>
+      <div class="tabs">
+        <button id="tabLogin" class="tab active" onclick="switchAuthTab('login')">دخول</button>
+        <button id="tabRegister" class="tab" onclick="switchAuthTab('register')">حساب قهوة جديدة</button>
+      </div>
+
+      <div id="loginForm">
+        <label>اسم القهوة (أو بريد الإدارة)</label>
+        <input id="loginCafeName" placeholder="مثال: قهوة النور" />
+        <label>اسم صاحب القهوة</label>
+        <input id="loginOwnerName" placeholder="مثال: محمود حسن" />
+        <div class="hint">للدخول كمدير النظام: اكتب بريد الإدارة في خانة اسم القهوة وكلمة المرور في الأسفل.</div>
+        <label>كلمة المرور</label>
+        <input id="loginPass" type="password" placeholder="••••••••" />
+        <button class="btn-primary" style="width:100%;" onclick="login()">دخول</button>
+      </div>
+
+      <div id="registerForm" class="hidden">
+        <label>اسم القهوة</label>
+        <input id="regName" placeholder="مثال: قهوة السعادة" />
+        <label>اسم صاحب القهوة</label>
+        <input id="regOwner" placeholder="مثال: أحمد علي" />
+        <label>رقم واتساب صاحب القهوة</label>
+        <input id="regPhone" placeholder="مثال: 201000000000" />
+        <label>كلمة المرور</label>
+        <input id="regPass" type="password" placeholder="اختر كلمة مرور" />
+        <button class="btn-primary" style="width:100%;" onclick="registerCafe()">إنشاء حساب (بانتظار التفعيل)</button>
+      </div>
+    </section>
+
+    <!-- شاشة القهوة -->
+    <section id="cafeScreen" class="hidden">
+      <div class="cafe-top-bar">
+        <div class="cafe-meta-item">القهوة: <span id="topCafeName">-</span></div>
+        <div class="cafe-meta-item">صاحب القهوة: <span id="topCafeOwner">-</span></div>
+        <div class="cafe-meta-item">الواتساب: <span id="topCafePhone" dir="ltr">-</span></div>
+        <div class="cafe-meta-item">الاشتراك: <span id="topCafePlan">-</span></div>
+      </div>
+
+      <div id="subBanner" class="notice"></div>
+
+      <div class="stats">
+        <div class="stat"><div>إجمالي المبيعات</div><div id="statSales" class="val">0 ج</div></div>
+        <div class="stat"><div>المصروفات</div><div id="statExpenses" class="val">0 ج</div></div>
+        <div class="stat"><div>صافي الدرج</div><div id="statNet" class="val">0 ج</div></div>
+        <div class="stat"><div>حالة الاشتراك</div><div id="statSub" class="val">-</div></div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="pos" onclick="switchCafeTab('pos')">الطلبات</button>
+        <button class="tab" data-tab="stock" onclick="switchCafeTab('stock')">المخزون</button>
+        <button class="tab" data-tab="expenses" onclick="switchCafeTab('expenses')">المصروفات</button>
+        <button class="tab" data-tab="manage" onclick="switchCafeTab('manage')">الأصناف والسجل</button>
+        <button class="tab" data-tab="sub" onclick="switchCafeTab('sub')">الاشتراك وتواصل معنا</button>
+      </div>
+
+      <div id="view-pos" class="card">
+        <div class="row" style="justify-content:space-between; margin-bottom:12px;">
+          <h3 style="margin:0;">اضغط لإضافة طلب (أو - لتقليل 1)</h3>
+          <div class="row" style="flex:0;">
+            <button class="btn-whatsapp" onclick="sendWhatsApp()">إرسال تقرير واتساب</button>
+            <button class="btn-danger" onclick="resetDay()">حفظ وتصفير اليوم</button>
+          </div>
+        </div>
+        <div id="itemsGrid" class="grid"></div>
+      </div>
+
+      <div id="view-stock" class="card hidden">
+        <h3>سحب من المخزون / المستلزمات</h3>
+        <div id="stockGrid" class="grid"></div>
+      </div>
+
+      <div id="view-expenses" class="card hidden">
+        <h3>مصروفات اليوم</h3>
+        <div class="row">
+          <input id="expTitle" placeholder="البيان (مثال: لبن، فحم، كهرباء)" />
+          <input id="expAmount" type="number" placeholder="المبلغ" />
+          <button class="btn-primary" onclick="addExpense()">إضافة</button>
+        </div>
+        <table><thead><tr><th>البيان</th><th>المبلغ</th></tr></thead><tbody id="expTable"></tbody></table>
+      </div>
+
+      <div id="view-manage" class="card hidden">
+        <h3>إضافة صنف جديد</h3>
+        <div class="row">
+          <input id="newEmoji" placeholder="☕" style="max-width:95px;" />
+          <input id="newName" placeholder="اسم الصنف" />
+          <input id="newPrice" type="number" placeholder="السعر" />
+          <button class="btn-primary" onclick="addItem()">إضافة</button>
+        </div>
+        <h3 style="margin-top:18px;">تعديل الأسعار والأسماء</h3>
+        <table><thead><tr><th>الصنف</th><th>السعر</th><th>إجراء</th></tr></thead><tbody id="manageTable"></tbody></table>
+        <h3 style="margin-top:20px;">أرشيف الأيام السابقة</h3>
+        <table><thead><tr><th>التاريخ</th><th>المبيعات</th><th>المصروفات</th><th>الصافي</th></tr></thead><tbody id="archiveTable"></tbody></table>
+      </div>
+
+      <div id="view-sub" class="card hidden">
+        <h3>باقات الاشتراك</h3>
+        <p id="subDetails"></p>
+        <div class="plans">
+          <div class="plan">
+            <h4>أسبوعي</h4>
+            <div style="font-size:1.45rem;font-weight:900;margin:8px 0;">75 ج</div>
+            <button class="btn-whatsapp" onclick="requestPlan('أسبوعي (75 ج)')">طلب عبر واتساب</button>
+          </div>
+          <div class="plan">
+            <h4>شهري</h4>
+            <div style="font-size:1.45rem;font-weight:900;margin:8px 0;">249 ج</div>
+            <button class="btn-whatsapp" onclick="requestPlan('شهري (249 ج)')">طلب عبر واتساب</button>
+          </div>
+          <div class="plan">
+            <h4>سنوي</h4>
+            <div style="font-size:1.45rem;font-weight:900;margin:8px 0;">1,999 ج</div>
+            <button class="btn-whatsapp" onclick="requestPlan('سنوي (1,999 ج)')">طلب عبر واتساب</button>
+          </div>
+        </div>
+        <h3>تواصل معنا</h3>
+        <p id="contactInfo"></p>
+      </div>
+    </section>
+
+    <!-- لوحة الأدمن المخفية -->
+    <section id="adminScreen" class="hidden">
+      <div class="stats">
+        <div class="stat"><div>عدد القهاوي</div><div id="admCount" class="val">0</div></div>
+        <div class="stat"><div>القهاوي النشطة</div><div id="admActive" class="val">0</div></div>
+        <div class="stat"><div>إجمالي مبيعات اليوم</div><div id="admSales" class="val">0 ج</div></div>
+        <div class="stat"><div>إجمالي طلبات اليوم</div><div id="admOrders" class="val">0</div></div>
+      </div>
+
+      <div class="card">
+        <h3>إعدادات واتساب المالك</h3>
+        <div class="row">
+          <input id="ownerPhoneInput" placeholder="رقم واتساب المالك (مثال: 201000000000)" />
+          <button class="btn-primary" onclick="saveOwnerPhone()">حفظ الرقم</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>مبيعات واشتراكات القهاوي اليوم</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>القهوة</th>
+                <th>صاحب القهوة</th>
+                <th>واتساب</th>
+                <th>الباقة / الانتهاء</th>
+                <th>الحالة</th>
+                <th>مبيعات اليوم</th>
+                <th>الطلبات</th>
+                <th>المصروفات</th>
+                <th>صافي الدرج</th>
+                <th>تحكم</th>
+              </tr>
+            </thead>
+            <tbody id="adminTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- نافذة تفاصيل اليوم -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" onclick="closeModal(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <h3 id="modalTitle">تفاصيل اليوم</h3>
+      <div id="modalBody"></div>
+      <div style="margin-top:14px;text-align:left;">
+        <button class="btn-ghost" onclick="hideModal()">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>Created by BOB TECH</footer>
+
+  <script>
+    const DB_KEY = "qahwaty_bobtech_v2";
+    const SESSION_KEY = "qahwaty_bobtech_session_v2";
+
+    const normalizeText = (v) => (v || "").trim().replace(/\s+/g, " ").toLowerCase();
+
+    const defaultItems = () => [
+      { id: 1, emoji: "☕", name: "شاي", price: 10, count: 0 },
+      { id: 2, emoji: "🥤", name: "نسكافيه", price: 25, count: 0 },
+      { id: 3, emoji: "💨", name: "حجر معسل", price: 45, count: 0 },
+      { id: 4, emoji: "🔥", name: "قص حجر زيادة", price: 15, count: 0 },
+      { id: 5, emoji: "🍵", name: "ينسون", price: 15, count: 0 },
+      { id: 6, emoji: "🥛", name: "شاي بلبن", price: 20, count: 0 }
+    ];
+
+    const defaultStock = () => [
+      { name: "كيلو سكر", count: 0 },
+      { name: "علبة نسكافيه", count: 0 },
+      { name: "باكت كوبايات", count: 0 },
+      { name: "كيلو فحم", count: 0 }
+    ];
+
+    function loadDB() {
+      const raw = localStorage.getItem(DB_KEY);
+      if (raw) return JSON.parse(raw);
+      const initial = {
+        admin: { email: "admin@qahwaty.com", pass: "bobtech#159357$" },
+        ownerPhone: "201000000000",
+        cafes: []
+      };
+      saveDB(initial);
+      return initial;
+    }
+
+    function saveDB(db) { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+    function getSession() { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); }
+    function setSession(s) { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); }
+
+    function switchAuthTab(mode) {
+      document.getElementById("loginForm").classList.toggle("hidden", mode !== "login");
+      document.getElementById("registerForm").classList.toggle("hidden", mode !== "register");
+      document.getElementById("tabLogin").classList.toggle("active", mode === "login");
+      document.getElementById("tabRegister").classList.toggle("active", mode === "register");
+    }
+
+    function login() {
+      const cafeName = document.getElementById("loginCafeName").value.trim();
+      const ownerName = document.getElementById("loginOwnerName").value.trim();
+      const pass = document.getElementById("loginPass").value;
+      const db = loadDB();
+
+      if (normalizeText(cafeName) === normalizeText(db.admin.email) && pass === db.admin.pass) {
+        setSession({ role: "admin" });
+        return render();
+      }
+
+      if (!cafeName || !ownerName || !pass) {
+        return alert("اكتب اسم القهوة واسم صاحب القهوة وكلمة المرور");
+      }
+
+      const matches = db.cafes.filter(
+        c => normalizeText(c.name) === normalizeText(cafeName) && normalizeText(c.owner) === normalizeText(ownerName)
+      );
+
+      if (matches.length === 0) return alert("لا يوجد حساب مطابق لاسم القهوة واسم صاحب القهوة");
+      const cafe = matches.find(c => c.pass === pass);
+      if (!cafe) return alert("كلمة المرور غير صحيحة");
+
+      setSession({ role: "cafe", cafeId: cafe.id });
+      render();
+    }
+
+    function registerCafe() {
+      const name = document.getElementById("regName").value.trim();
+      const owner = document.getElementById("regOwner").value.trim();
+      const phone = document.getElementById("regPhone").value.trim();
+      const pass = document.getElementById("regPass").value;
+
+      if (!name || !owner || !pass) return alert("اكتب اسم القهوة واسم صاحب القهوة وكلمة المرور");
+      const db = loadDB();
+
+      const exists = db.cafes.some(
+        c => normalizeText(c.name) === normalizeText(name) && normalizeText(c.owner) === normalizeText(owner)
+      );
+      if (exists) return alert("يوجد حساب مسجل مسبقاً بنفس اسم القهوة واسم صاحب القهوة");
+
+      const cafe = {
+        id: "cafe_" + Date.now(),
+        name, owner, phone, pass,
+        plan: "بانتظار التفعيل",
+        active: false,
+        expiresAt: 0,
+        items: defaultItems(),
+        stock: defaultStock(),
+        expenses: [],
+        archive: []
+      };
+      db.cafes.push(cafe);
+      saveDB(db);
+      setSession({ role: "cafe", cafeId: cafe.id });
+      render();
+    }
+
+    function logout() { localStorage.removeItem(SESSION_KEY); render(); }
+    function currentCafe() {
+      const s = getSession();
+      if (!s || s.role !== "cafe") return null;
+      return loadDB().cafes.find(c => c.id === s.cafeId) || null;
+    }
+
+    function isCafeActive(cafe) {
+      return Boolean(cafe.active && cafe.expiresAt && Date.now() <= cafe.expiresAt);
+    }
+
+    function mutateCafe(fn) {
+      const s = getSession();
+      const db = loadDB();
+      const cafe = db.cafes.find(c => c.id === s.cafeId);
+      if (!cafe) return;
+      fn(cafe, db);
+      saveDB(db);
+      render();
+    }
+
+    function incItem(id) {
+      mutateCafe(cafe => {
+        if (!isCafeActive(cafe)) return alert("الحساب بانتظار التفعيل أو منتهي");
+        const it = cafe.items.find(x => x.id === id);
+        if (it) it.count++;
+      });
+    }
+
+    function decItem(event, id) {
+      event.stopPropagation();
+      mutateCafe(cafe => {
+        if (!isCafeActive(cafe)) return alert("الحساب بانتظار التفعيل أو منتهي");
+        const it = cafe.items.find(x => x.id === id);
+        if (it && it.count > 0) it.count--;
+      });
+    }
+
+    function incStock(name) {
+      mutateCafe(cafe => {
+        if (!isCafeActive(cafe)) return alert("الحساب بانتظار التفعيل أو منتهي");
+        const st = cafe.stock.find(x => x.name === name);
+        if (st) st.count++;
+      });
+    }
+
+    function decStock(event, name) {
+      event.stopPropagation();
+      mutateCafe(cafe => {
+        if (!isCafeActive(cafe)) return alert("الحساب بانتظار التفعيل أو منتهي");
+        const st = cafe.stock.find(x => x.name === name);
+        if (st && st.count > 0) st.count--;
+      });
+    }
+
+    function addExpense() {
+      const title = document.getElementById("expTitle").value.trim();
+      const amount = Number(document.getElementById("expAmount").value);
+      if (!title || !amount) return alert("أدخل البيان والمبلغ");
+      mutateCafe(cafe => cafe.expenses.push({ title, amount }));
+      document.getElementById("expTitle").value = "";
+      document.getElementById("expAmount").value = "";
+    }
+
+    function addItem() {
+      const emoji = document.getElementById("newEmoji").value.trim() || "☕";
+      const name = document.getElementById("newName").value.trim();
+      const price = Number(document.getElementById("newPrice").value);
+      if (!name || !price) return alert("أدخل اسم الصنف والسعر");
+      mutateCafe(cafe => cafe.items.push({ id: Date.now(), emoji, name, price, count: 0 }));
+      document.getElementById("newName").value = "";
+      document.getElementById("newPrice").value = "";
+    }
+
+    function editItem(id) {
+      const cafe = currentCafe();
+      const it = cafe.items.find(x => x.id === id);
+      if (!it) return;
+      const nextName = prompt("اسم الصنف", it.name);
+      if (nextName === null) return;
+      const nextPrice = prompt("سعر الصنف", it.price);
+      if (nextPrice === null) return;
+      const price = Number(nextPrice);
+      if (!nextName.trim() || isNaN(price) || price < 0) return alert("بيانات غير صحيحة");
+      mutateCafe(c => {
+        const target = c.items.find(x => x.id === id);
+        if (target) { target.name = nextName.trim(); target.price = price; }
+      });
+    }
+
+    function resetDay() {
+      if (!confirm("حفظ ملخص اليوم في الأرشيف وتصفير الحسابات؟")) return;
+      mutateCafe(cafe => {
+        const sales = cafe.items.reduce((s, i) => s + i.price * i.count, 0);
+        const exp = cafe.expenses.reduce((s, e) => s + e.amount, 0);
+        cafe.archive.unshift({
+          date: new Date().toLocaleDateString("ar-EG"),
+          sales, exp, net: sales - exp
+        });
+        cafe.items.forEach(i => i.count = 0);
+        cafe.stock.forEach(s => s.count = 0);
+        cafe.expenses = [];
+      });
+    }
+
+    function sendWhatsApp() {
+      const cafe = currentCafe();
+      const sales = cafe.items.reduce((s, i) => s + i.price * i.count, 0);
+      const exp = cafe.expenses.reduce((s, e) => s + e.amount, 0);
+      const lines = [
+        `تقرير ${cafe.name} (${cafe.owner}) - قهوتي`,
+        ...cafe.items.filter(i => i.count > 0).map(i => `- ${i.name}: ${i.count} (${i.count * i.price} ج)`),
+        `المبيعات: ${sales} ج`,
+        `المصروفات: ${exp} ج`,
+        `صافي الدرج: ${sales - exp} ج`
+      ];
+      const phone = (cafe.phone || "").replace(/\D/g, "");
+      const url = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(lines.join("\n"))}` : `https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`;
+      window.open(url, "_blank");
+    }
+
+    function requestPlan(planLabel) {
+      const db = loadDB();
+      const cafe = currentCafe();
+      const phone = (db.ownerPhone || "").replace(/\D/g, "");
+      const msg = `مرحباً BOB TECH، أريد تفعيل اشتراك (${planLabel}) لقهوة: ${cafe.name} - المالك: ${cafe.owner}`;
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    function switchCafeTab(tab) {
+      ["pos", "stock", "expenses", "manage", "sub"].forEach(t => {
+        document.getElementById("view-" + t).classList.toggle("hidden", t !== tab);
+      });
+      document.querySelectorAll("#cafeScreen .tabs .tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+    }
+
+    function grantPlan(id, days, label) {
+      const db = loadDB();
+      const c = db.cafes.find(x => x.id === id);
+      if (!c) return;
+      const base = Math.max(Date.now(), c.expiresAt || 0);
+      c.active = true;
+      c.plan = label;
+      c.expiresAt = base + days * 86400000;
+      saveDB(db);
+      render();
+    }
+
+    function toggleCafe(id) {
+      const db = loadDB();
+      const c = db.cafes.find(x => x.id === id);
+      if (!c) return;
+      c.active = !c.active;
+      saveDB(db);
+      render();
+    }
+
+    function saveOwnerPhone() {
+      const db = loadDB();
+      db.ownerPhone = document.getElementById("ownerPhoneInput").value.trim();
+      saveDB(db);
+      alert("تم حفظ رقم واتساب المالك");
+    }
+
+    function showCafeDetails(id) {
+      const c = loadDB().cafes.find(x => x.id === id);
+      if (!c) return;
+      const rows = c.items.filter(i => i.count > 0).map(i => `<li>${i.emoji} ${i.name}: ${i.count} × ${i.price} = <b>${i.count * i.price} ج</b></li>`).join("");
+      document.getElementById("modalTitle").textContent = `تفاصيل اليوم - ${c.name} (${c.owner || "-"})`;
+      document.getElementById("modalBody").innerHTML = rows ? `<ul>${rows}</ul>` : "<p>لا توجد طلبات مسجلة اليوم.</p>";
+      document.getElementById("modalBackdrop").classList.remove("hidden");
+    }
+
+    function hideModal() { document.getElementById("modalBackdrop").classList.add("hidden"); }
+    function closeModal(e) { if (e.target.id === "modalBackdrop") hideModal(); }
+
+    function render() {
+      const s = getSession();
+      const auth = document.getElementById("authScreen");
+      const cafeScr = document.getElementById("cafeScreen");
+      const adminScr = document.getElementById("adminScreen");
+      const logoutBtn = document.getElementById("btnLogout");
+      const badge = document.getElementById("headerUser");
+
+      auth.classList.add("hidden");
+      cafeScr.classList.add("hidden");
+      adminScr.classList.add("hidden");
+      logoutBtn.classList.add("hidden");
+
+      if (!s) {
+        badge.textContent = "غير مسجل";
+        auth.classList.remove("hidden");
+        return;
+      }
+      logoutBtn.classList.remove("hidden");
+
+      if (s.role === "admin") {
+        badge.textContent = "مدير النظام";
+        adminScr.classList.remove("hidden");
+        const db = loadDB();
+        document.getElementById("ownerPhoneInput").value = db.ownerPhone || "";
+        let totalSales = 0, totalOrders = 0, activeCount = 0;
+        db.cafes.forEach(c => {
+          if (isCafeActive(c)) activeCount++;
+          c.items.forEach(i => { totalSales += i.price * i.count; totalOrders += i.count; });
+        });
+        document.getElementById("admCount").textContent = db.cafes.length;
+        document.getElementById("admActive").textContent = activeCount;
+        document.getElementById("admSales").textContent = totalSales + " ج";
+        document.getElementById("admOrders").textContent = totalOrders;
+
+        document.getElementById("adminTable").innerHTML = db.cafes.map(c => {
+          const ok = isCafeActive(c);
+          const sales = c.items.reduce((sum, i) => sum + i.price * i.count, 0);
+          const orders = c.items.reduce((sum, i) => sum + i.count, 0);
+          const exp = c.expenses.reduce((sum, e) => sum + e.amount, 0);
+          const expDate = c.expiresAt ? new Date(c.expiresAt).toLocaleDateString("ar-EG") : "-";
+          return `<tr>
+            <td><b>${c.name}</b></td>
+            <td>${c.owner || "-"}</td>
+            <td dir="ltr">${c.phone || "-"}</td>
+            <td>${c.plan}<br><small>${expDate}</small></td>
+            <td><span class="pill ${ok ? "pill-ok" : "pill-bad"}">${ok ? "نشط" : "موقوف"}</span></td>
+            <td>${sales} ج</td>
+            <td>${orders}</td>
+            <td>${exp} ج</td>
+            <td><b>${sales - exp} ج</b></td>
+            <td style="display:flex;flex-wrap:wrap;gap:4px;">
+              <button class="btn-ghost" onclick="showCafeDetails('${c.id}')">تفاصيل</button>
+              <button class="btn-warn" onclick="grantPlan('${c.id}',7,'تجربة (7 أيام)')">تجربة 7 أيام</button>
+              <button class="btn-primary" onclick="grantPlan('${c.id}',7,'أسبوعي (75 ج)')">+7</button>
+              <button class="btn-primary" onclick="grantPlan('${c.id}',30,'شهري (249 ج)')">+30</button>
+              <button class="btn-primary" onclick="grantPlan('${c.id}',365,'سنوي (1,999 ج)')">+365</button>
+              <button class="btn-danger" onclick="toggleCafe('${c.id}')">${c.active ? "إيقاف" : "تفعيل"}</button>
+            </td>
+          </tr>`;
+        }).join("") || `<tr><td colspan="10">لا توجد قهاوي مسجلة بعد</td></tr>`;
+        return;
+      }
+
+      const cafe = currentCafe();
+      if (!cafe) { logout(); return; }
+      badge.textContent = `${cafe.name} - ${cafe.owner || ""}`;
+      cafeScr.classList.remove("hidden");
+
+      const ok = isCafeActive(cafe);
+      const expDate = cafe.expiresAt ? new Date(cafe.expiresAt).toLocaleDateString("ar-EG") : "-";
+
+      document.getElementById("topCafeName").textContent = cafe.name;
+      document.getElementById("topCafeOwner").textContent = cafe.owner || "غير مسجل";
+      document.getElementById("topCafePhone").textContent = cafe.phone || "غير مسجل";
+      document.getElementById("topCafePlan").textContent = ok ? `${cafe.plan} (حتى ${expDate})` : cafe.plan;
+
+      document.getElementById("subBanner").innerHTML = ok
+        ? `الاشتراك نشط (${cafe.plan}) — ينتهي في ${expDate}`
+        : `الحساب (${cafe.plan}) — يرجى طلب التفعيل أو التجربة من الإدارة عبر واتساب.`;
+
+      const sales = cafe.items.reduce((sum, i) => sum + i.price * i.count, 0);
+      const exp = cafe.expenses.reduce((sum, e) => sum + e.amount, 0);
+      document.getElementById("statSales").textContent = sales + " ج";
+      document.getElementById("statExpenses").textContent = exp + " ج";
+      document.getElementById("statNet").textContent = (sales - exp) + " ج";
+      document.getElementById("statSub").textContent = ok ? "نشط" : "موقوف";
+
+      document.getElementById("itemsGrid").innerHTML = cafe.items.map(i => `
+        <div class="item-btn" onclick="incItem(${i.id})">
+          <span class="emoji">${i.emoji}</span>
+          <div class="name">${i.name}</div>
+          <div class="price">${i.price} ج</div>
+          <div class="qty-controls">
+            <button type="button" class="minus-btn" onclick="decItem(event, ${i.id})" ${i.count <= 0 ? "disabled" : ""} aria-label="إنقاص ${i.name}">-</button>
+            <span class="count">${i.count}</span>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("stockGrid").innerHTML = cafe.stock.map(st => `
+        <div class="item-btn" onclick="incStock('${st.name}')">
+          <span class="emoji">📦</span>
+          <div class="name">${st.name}</div>
+          <div class="qty-controls">
+            <button type="button" class="minus-btn" onclick="decStock(event, '${st.name}')" ${st.count <= 0 ? "disabled" : ""} aria-label="إنقاص ${st.name}">-</button>
+            <span class="count">${st.count}</span>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("expTable").innerHTML = cafe.expenses.map(e => `<tr><td>${e.title}</td><td>${e.amount} ج</td></tr>`).join("") || `<tr><td colspan="2">لا توجد مصروفات</td></tr>`;
+      document.getElementById("manageTable").innerHTML = cafe.items.map(i => `
+        <tr>
+          <td>${i.emoji} ${i.name}</td>
+          <td>${i.price} ج</td>
+          <td><button class="btn-ghost" onclick="editItem(${i.id})">تعديل</button></td>
+        </tr>
+      `).join("");
+      document.getElementById("archiveTable").innerHTML = (cafe.archive || []).map(a => `
+        <tr><td>${a.date}</td><td>${a.sales} ج</td><td>${a.exp} ج</td><td>${a.net} ج</td></tr>
+      `).join("") || `<tr><td colspan="4">لا يوجد أرشيف بعد</td></tr>`;
+
+      const ownerPhone = loadDB().ownerPhone || "201000000000";
+      document.getElementById("subDetails").textContent = `الباقة الحالية: ${cafe.plan} — الحالة: ${ok ? "نشط" : "موقوف"} — تاريخ الانتهاء: ${expDate}`;
+      document.getElementById("contactInfo").innerHTML = `<b>BOB TECH</b> — واتساب الإدارة: <span dir="ltr">${ownerPhone}</span>`;
+    }
+
+    render();
+  </script>
+</body>
+</html>
